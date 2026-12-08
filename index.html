@@ -27,7 +27,7 @@
         <span class="brand-name">ATELIER ÉTERNEL</span>
         <span class="brand-ornament" aria-hidden="true">✦</span>
       </div>
-      <p class="brand-subtitle" id="stepCounter">Étape 1 sur 4</p>
+      <p class="brand-subtitle" id="stepCounter">Étape 1 sur 3</p>
     </header>
 
     <!-- Conteneur principal du formulaire -->
@@ -96,36 +96,10 @@
         </div>
       </section>
 
-      <!-- ÉTAPE 2 : Date de l'événement -->
+      <!-- ÉTAPE 2 : Date souhaitée pour la carte digitale -->
       <section class="step" data-step="2" aria-labelledby="q2-title">
-        <div class="step-kicker">02 — LA DATE</div>
-        <h2 class="step-title" id="q2-title">Quelle est la date de votre événement ?</h2>
-        <p class="step-hint">Tapez simplement la date.</p>
-
-        <div class="field-group">
-          <label for="eventDateInput" class="field-label">Jour, mois, année</label>
-          <input
-            type="text"
-            id="eventDateInput"
-            class="text-input"
-            inputmode="numeric"
-            maxlength="10"
-            placeholder="JJ/MM/AAAA (ex : 15/08/2026)"
-            autocomplete="off"
-          />
-          <p class="field-error" id="eventDateError" role="alert"></p>
-        </div>
-
-        <div class="step-actions">
-          <button type="button" class="btn-ghost" data-back>← Retour</button>
-          <button type="button" class="btn-primary" id="step2Next">Continuer →</button>
-        </div>
-      </section>
-
-      <!-- ÉTAPE 3 : Date souhaitée pour la carte digitale -->
-      <section class="step" data-step="3" aria-labelledby="q3-title">
-        <div class="step-kicker">03 — LIVRAISON SOUHAITÉE</div>
-        <h2 class="step-title" id="q3-title">Pour quelle date souhaitez-vous votre carte digitale ?</h2>
+        <div class="step-kicker">02 — LIVRAISON SOUHAITÉE</div>
+        <h2 class="step-title" id="q2-title">Pour quelle date souhaitez-vous votre carte digitale ?</h2>
         <p class="step-hint">Indiquez le jour, le mois et l'année souhaités.</p>
 
         <div class="field-group">
@@ -144,14 +118,14 @@
 
         <div class="step-actions">
           <button type="button" class="btn-ghost" data-back>← Retour</button>
-          <button type="button" class="btn-primary" id="step3Next">Continuer →</button>
+          <button type="button" class="btn-primary" id="step2Next">Continuer →</button>
         </div>
       </section>
 
-      <!-- ÉTAPE 4 : Coordonnées -->
-      <section class="step" data-step="4" aria-labelledby="q4-title">
-        <div class="step-kicker">04 — VOS COORDONNÉES</div>
-        <h2 class="step-title" id="q4-title">Où pouvons-nous vous contacter ?</h2>
+      <!-- ÉTAPE 3 : Coordonnées -->
+      <section class="step" data-step="3" aria-labelledby="q3-title">
+        <div class="step-kicker">03 — VOS COORDONNÉES</div>
+        <h2 class="step-title" id="q3-title">Où pouvons-nous vous contacter ?</h2>
         <p class="step-hint">Un de nos conseillers Atelier Éternel vous contactera très rapidement sur WhatsApp.</p>
 
         <form id="contactForm" novalidate>
@@ -206,9 +180,9 @@
         </p>
       </section>
 
-      <!-- ÉTAPE 5 : Écran de fin compact + Vidéo + Bouton WhatsApp pré-rempli -->
-      <section class="step step-success" data-step="5" aria-labelledby="q5-title">
-        <h2 class="step-title step-title-compact" id="q5-title">
+      <!-- ÉTAPE 4 : Écran de fin compact + Vidéo + Bouton WhatsApp pré-rempli -->
+      <section class="step step-success" data-step="4" aria-labelledby="q4-title">
+        <h2 class="step-title step-title-compact" id="q4-title">
           Merci<span id="successName"></span> ✨
         </h2>
         <p class="step-hint step-hint-compact">

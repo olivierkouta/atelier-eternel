@@ -150,9 +150,9 @@ function goToStep(stepNumber) {
     section.classList.toggle("is-active", isTarget);
   });
 
-  if (stepNumber <= 4) {
-    progressFill.style.width = `${(stepNumber / 4) * 100}%`;
-    stepCounter.textContent = `Étape ${stepNumber} sur 4`;
+  if (stepNumber <= 3) {
+    progressFill.style.width = `${(stepNumber / 3) * 100}%`;
+    stepCounter.textContent = `Étape ${stepNumber} sur 3`;
     stepCounter.classList.remove("is-hidden");
   } else {
     progressFill.style.width = "100%";
@@ -220,42 +220,12 @@ otherEventInput.addEventListener("keydown", (e) => {
 
 /**
  * ============================================================================
- * ÉTAPE 2 : DATE DE L'ÉVÉNEMENT (Saisie naturelle de gauche à droite JJ/MM/AAAA)
- * ============================================================================
- */
-const eventDateInput = document.getElementById("eventDateInput");
-const eventDateError = document.getElementById("eventDateError");
-const step2Next = document.getElementById("step2Next");
-
-// Formatage automatique gauche -> droite : 15082026 => 15/08/2026
-eventDateInput.addEventListener("input", (e) => {
-  const digits = e.target.value.replace(/\D/g, "").slice(0, 8);
-  let formatted = digits;
-  if (digits.length > 4) {
-    formatted = `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
-  } else if (digits.length > 2) {
-    formatted = `${digits.slice(0, 2)}/${digits.slice(2)}`;
-  }
-  e.target.value = formatted;
-});
-
-step2Next.addEventListener("click", () => {
-  eventDateError.textContent = "";
-  state.eventDate = eventDateInput.value.trim() || "Non précisée";
-
-  trackPixel("FormStep2_EventDate", { event_date: state.eventDate }, true);
-  sendTracking("step_2_completed");
-  goToStep(3);
-});
-
-/**
- * ============================================================================
- * ÉTAPE 3 : DATE SOUHAITÉE POUR LA CARTE DIGITALE (JJ/MM/AAAA gauche -> droite)
+ * ÉTAPE 2 : DATE SOUHAITÉE POUR LA CARTE DIGITALE (JJ/MM/AAAA gauche -> droite)
  * ============================================================================
  */
 const cardDateInput = document.getElementById("cardDateInput");
 const cardDateError = document.getElementById("cardDateError");
-const step3Next = document.getElementById("step3Next");
+const step2Next = document.getElementById("step2Next");
 
 cardDateInput.addEventListener("input", (e) => {
   const digits = e.target.value.replace(/\D/g, "").slice(0, 8);
@@ -268,18 +238,18 @@ cardDateInput.addEventListener("input", (e) => {
   e.target.value = formatted;
 });
 
-step3Next.addEventListener("click", () => {
+step2Next.addEventListener("click", () => {
   cardDateError.textContent = "";
   state.cardDeadline = cardDateInput.value.trim() || "Non précisée";
-  trackPixel("FormStep3_CardDeadline", { card_deadline: state.cardDeadline }, true);
-  sendTracking("step_3_completed");
-  goToStep(4);
+  trackPixel("FormStep2_CardDeadline", { card_deadline: state.cardDeadline }, true);
+  sendTracking("step_2_completed");
+  goToStep(3);
 });
 
 cardDateInput.addEventListener("keydown", (e) => {
   if (e.key === "Enter") {
     e.preventDefault();
-    step3Next.click();
+    step2Next.click();
   }
 });
 
@@ -313,7 +283,7 @@ contactForm.addEventListener("submit", (e) => {
   sendTracking("completed");
 
   renderSuccessScreen();
-  goToStep(5);
+  goToStep(4);
 });
 
 /**
@@ -353,7 +323,6 @@ function renderSuccessScreen() {
     `Je viens de remplir le formulaire pour ma carte d'invitation digitale :`,
     ``,
     `• Événement : ${state.eventType || "Non précisé"}`,
-    `• Date de l'événement : ${state.eventDate || "Non précisée"}`,
     `• Carte souhaitée pour : ${state.cardDeadline || "Non précisée"}`,
     state.fullName ? `• Nom : ${state.fullName}` : null,
     state.email ? `• E-mail : ${state.email}` : null,
