@@ -145,9 +145,11 @@ function goToStep(stepNumber) {
   if (stepNumber <= 4) {
     progressFill.style.width = `${(stepNumber / 4) * 100}%`;
     stepCounter.textContent = `Étape ${stepNumber} sur 4`;
+    stepCounter.classList.remove("is-hidden");
   } else {
     progressFill.style.width = "100%";
-    stepCounter.textContent = "Demande confirmée";
+    stepCounter.textContent = "";
+    stepCounter.classList.add("is-hidden");
   }
 
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -314,13 +316,6 @@ contactForm.addEventListener("submit", (e) => {
 function renderSuccessScreen() {
   const firstName = state.fullName ? state.fullName.split(" ")[0] : "";
   document.getElementById("successName").textContent = firstName ? ` ${firstName}` : "";
-
-  // Récapitulatif
-  document.getElementById("summaryBox").innerHTML = `
-    <div><strong>Événement :</strong> ${escapeHtml(state.eventType || "Non précisé")}</div>
-    <div><strong>Date de l'événement :</strong> ${escapeHtml(state.eventDate || "Non précisée")}</div>
-    <div><strong>Carte souhaitée pour :</strong> ${escapeHtml(state.cardDeadline || "Non précisée")}</div>
-  `;
 
   // Injection de la vidéo si configurée
   const videoContainer = document.getElementById("videoContainer");
