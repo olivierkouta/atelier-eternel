@@ -150,9 +150,9 @@ function goToStep(stepNumber) {
     section.classList.toggle("is-active", isTarget);
   });
 
-  if (stepNumber <= 3) {
-    progressFill.style.width = `${(stepNumber / 3) * 100}%`;
-    stepCounter.textContent = `Étape ${stepNumber} sur 3`;
+  if (stepNumber <= 4) {
+    progressFill.style.width = `${(stepNumber / 4) * 100}%`;
+    stepCounter.textContent = `Étape ${stepNumber} sur 4`;
     stepCounter.classList.remove("is-hidden");
   } else {
     progressFill.style.width = "100%";
@@ -225,12 +225,53 @@ otherEventInput.addEventListener("keydown", (e) => {
 
 /**
  * ============================================================================
- * ÉTAPE 2 : DATE SOUHAITÉE POUR LA CARTE DIGITALE (JJ/MM/AAAA gauche -> droite)
+ * ÉTAPE 2 : DATE DE L'ÉVÉNEMENT (JJ/MM/AAAA gauche -> droite, obligatoire)
+ * ============================================================================
+ */
+const eventDateInput = document.getElementById("eventDateInput");
+const eventDateError = document.getElementById("eventDateError");
+const step2Next = document.getElementById("step2Next");
+
+eventDateInput.addEventListener("input", (e) => {
+  const digits = e.target.value.replace(/\D/g, "").slice(0, 8);
+  let formatted = digits;
+  if (digits.length > 4) {
+    formatted = `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+  } else if (digits.length > 2) {
+    formatted = `${digits.slice(0, 2)}/${digits.slice(2)}`;
+  }
+  e.target.value = formatted;
+});
+
+step2Next.addEventListener("click", () => {
+  const val = eventDateInput.value.trim();
+  if (!/^\d{2}\/\d{2}\/\d{4}$/.test(val)) {
+    eventDateError.textContent = "Veuillez indiquer une date complète au format JJ/MM/AAAA.";
+    eventDateInput.focus();
+    return;
+  }
+  eventDateError.textContent = "";
+  state.eventDate = val;
+  trackPixel("FormStep2_EventDate", { event_date: state.eventDate }, true);
+  sendTracking("step_2_completed");
+  goToStep(3);
+});
+
+eventDateInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    step2Next.click();
+  }
+});
+
+/**
+ * ============================================================================
+ * ÉTAPE 3 : DATE SOUHAITÉE POUR LA CARTE NUMÉRIQUE (JJ/MM/AAAA, obligatoire)
  * ============================================================================
  */
 const cardDateInput = document.getElementById("cardDateInput");
 const cardDateError = document.getElementById("cardDateError");
-const step2Next = document.getElementById("step2Next");
+const step3Next = document.getElementById("step3Next");
 
 cardDateInput.addEventListener("input", (e) => {
   const digits = e.target.value.replace(/\D/g, "").slice(0, 8);
@@ -243,7 +284,7 @@ cardDateInput.addEventListener("input", (e) => {
   e.target.value = formatted;
 });
 
-step2Next.addEventListener("click", () => {
+step3Next.addEventListener("click", () => {
   const val = cardDateInput.value.trim();
   if (!/^\d{2}\/\d{2}\/\d{4}$/.test(val)) {
     cardDateError.textContent = "Veuillez indiquer une date complète au format JJ/MM/AAAA.";
@@ -252,15 +293,15 @@ step2Next.addEventListener("click", () => {
   }
   cardDateError.textContent = "";
   state.cardDeadline = val;
-  trackPixel("FormStep2_CardDeadline", { card_deadline: state.cardDeadline }, true);
-  sendTracking("step_2_completed");
-  goToStep(3);
+  trackPixel("FormStep3_CardDeadline", { card_deadline: state.cardDeadline }, true);
+  sendTracking("step_3_completed");
+  goToStep(4);
 });
 
 cardDateInput.addEventListener("keydown", (e) => {
   if (e.key === "Enter") {
     e.preventDefault();
-    step2Next.click();
+    step3Next.click();
   }
 });
 
@@ -314,7 +355,7 @@ contactForm.addEventListener("submit", (e) => {
   sendTracking("completed");
 
   renderSuccessScreen();
-  goToStep(4);
+  goToStep(5);
 });
 
 /**
@@ -354,6 +395,7 @@ function renderSuccessScreen() {
     `Je viens de remplir le formulaire pour ma carte d'invitation digitale :`,
     ``,
     `• Événement : ${state.eventType || "Non précisé"}`,
+    `• Date de l'événement : ${state.eventDate || "Non précisée"}`,
     `• Carte souhaitée pour : ${state.cardDeadline || "Non précisée"}`,
     state.fullName ? `• Nom : ${state.fullName}` : null,
     state.email ? `• E-mail : ${state.email}` : null,
