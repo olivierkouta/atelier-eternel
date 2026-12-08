@@ -9,11 +9,11 @@ const CONFIG = {
   WHATSAPP_NUMBER: "14354668239",
 
   // 2. Votre ID Pixel Meta (laissez vide "" si pas encore prêt)
-  META_PIXEL_ID: "",
+  META_PIXEL_ID: "1682906796665568",
 
-  // 3. URL de votre Google Apps Script (ou Webhook Make/n8n/Supabase)
+  // 3. URL de votre Webhook n8n (Production)
   // Permet d'enregistrer les réponses ET les questions abandonnées en temps réel.
-  WEBHOOK_URL: "",
+  WEBHOOK_URL: "https://n8n.srv1285331.hstgr.cloud/webhook/atelier-eternel-lead",
 
   // 4. Votre vidéo de présentation sur l'écran de fin
   VIDEO_URL: "Vidéo formulaire/WhatsApp Video 2026-11-22 at 12.17.15 PM.mp4",
