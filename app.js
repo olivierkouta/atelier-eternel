@@ -204,8 +204,13 @@ optionCards.forEach((card) => {
 
 otherEventContinue.addEventListener("click", () => {
   const customValue = otherEventInput.value.trim();
+  if (!customValue) {
+    otherEventError.textContent = "Merci de préciser votre événement.";
+    otherEventInput.focus();
+    return;
+  }
   otherEventError.textContent = "";
-  state.eventType = customValue ? `Autre : ${customValue}` : "Autre";
+  state.eventType = `Autre : ${customValue}`;
   trackPixel("FormStep1_Event", { event_type: state.eventType }, true);
   sendTracking("step_1_completed");
   goToStep(2);
@@ -239,8 +244,14 @@ cardDateInput.addEventListener("input", (e) => {
 });
 
 step2Next.addEventListener("click", () => {
+  const val = cardDateInput.value.trim();
+  if (!/^\d{2}\/\d{2}\/\d{4}$/.test(val)) {
+    cardDateError.textContent = "Veuillez indiquer une date complète au format JJ/MM/AAAA.";
+    cardDateInput.focus();
+    return;
+  }
   cardDateError.textContent = "";
-  state.cardDeadline = cardDateInput.value.trim() || "Non précisée";
+  state.cardDeadline = val;
   trackPixel("FormStep2_CardDeadline", { card_deadline: state.cardDeadline }, true);
   sendTracking("step_2_completed");
   goToStep(3);
@@ -267,10 +278,30 @@ const contactError = document.getElementById("contactError");
 contactForm.addEventListener("submit", (e) => {
   e.preventDefault();
 
+  const fullName = fullNameInput.value.trim();
+  const email = emailInput.value.trim();
+  const whatsapp = whatsappInput.value.trim();
+
+  if (fullName.length < 2) {
+    contactError.textContent = "Veuillez indiquer votre nom complet.";
+    fullNameInput.focus();
+    return;
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    contactError.textContent = "Veuillez indiquer une adresse e-mail valide.";
+    emailInput.focus();
+    return;
+  }
+  if (whatsapp.replace(/\D/g, "").length < 8) {
+    contactError.textContent = "Veuillez indiquer un numéro WhatsApp valide.";
+    whatsappInput.focus();
+    return;
+  }
+
   contactError.textContent = "";
-  state.fullName = fullNameInput.value.trim();
-  state.email = emailInput.value.trim();
-  state.whatsapp = whatsappInput.value.trim();
+  state.fullName = fullName;
+  state.email = email;
+  state.whatsapp = whatsapp;
   state.completed = true;
 
   // Événements Meta Pixel pour optimiser la campagne

@@ -130,7 +130,7 @@
 
         <form id="contactForm" novalidate>
           <div class="field-group">
-            <label for="fullNameInput" class="field-label">Nom complet</label>
+            <label for="fullNameInput" class="field-label">Nom complet *</label>
             <input
               type="text"
               id="fullNameInput"
@@ -138,11 +138,12 @@
               class="text-input"
               placeholder="Ex : Kouadio Jean-Marc"
               autocomplete="name"
+              required
             />
           </div>
 
           <div class="field-group">
-            <label for="emailInput" class="field-label">Adresse e-mail</label>
+            <label for="emailInput" class="field-label">Adresse e-mail *</label>
             <input
               type="email"
               id="emailInput"
@@ -150,11 +151,12 @@
               class="text-input"
               placeholder="Ex : jeanmarc@email.com"
               autocomplete="email"
+              required
             />
           </div>
 
           <div class="field-group">
-            <label for="whatsappInput" class="field-label">Numéro WhatsApp</label>
+            <label for="whatsappInput" class="field-label">Numéro WhatsApp *</label>
             <input
               type="tel"
               id="whatsappInput"
@@ -162,6 +164,7 @@
               class="text-input"
               placeholder="Ex : +225 07 12 34 56 78"
               autocomplete="tel"
+              required
             />
           </div>
 
