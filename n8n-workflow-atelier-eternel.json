@@ -1,0 +1,88 @@
+{
+  "name": "Atelier Éternel — Nouveau Lead Formulaire",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "atelier-eternel-lead",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "webhook-node",
+      "name": "Webhook Formulaire",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-completed",
+              "leftValue": "={{ $json.body.status }}",
+              "rightValue": "completed",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "if-completed",
+      "name": "Formulaire validé ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "sendTo": "VOTRE_EMAIL@gmail.com",
+        "subject": "=✨ Nouveau Lead Atelier Éternel — {{ $json.body.fullName || 'Client' }} ({{ $json.body.eventType || 'Événement' }})",
+        "message": "=<h2>Nouvelle demande — Atelier Éternel</h2>\n<p><strong>Nom complet :</strong> {{ $json.body.fullName }}</p>\n<p><strong>E-mail :</strong> {{ $json.body.email }}</p>\n<p><strong>WhatsApp :</strong> {{ $json.body.whatsapp }}</p>\n<hr />\n<p><strong>Événement :</strong> {{ $json.body.eventType }}</p>\n<p><strong>Date de l'événement :</strong> {{ $json.body.eventDate }}</p>\n<p><strong>Carte souhaitée pour :</strong> {{ $json.body.cardDeadline }}</p>\n<hr />\n<h3>Provenance Publicité (Meta Ads)</h3>\n<p><strong>Source :</strong> {{ $json.body.utmSource || 'Direct / Non renseigné' }}</p>\n<p><strong>Campagne :</strong> {{ $json.body.utmCampaign || '-' }}</p>\n<p><strong>Ensemble de pubs (Adset) :</strong> {{ $json.body.utmAdset || '-' }}</p>\n<p><strong>Publicité (Ad) :</strong> {{ $json.body.utmAd || '-' }}</p>",
+        "options": {}
+      },
+      "id": "gmail-node",
+      "name": "Envoyer Email Notification",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [740, 220]
+    }
+  ],
+  "connections": {
+    "Webhook Formulaire": {
+      "main": [
+        [
+          {
+            "node": "Formulaire validé ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formulaire validé ?": {
+      "main": [
+        [
+          {
+            "node": "Envoyer Email Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

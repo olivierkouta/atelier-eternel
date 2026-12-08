@@ -35,7 +35,11 @@ const state = {
   email: "",
   whatsapp: "",
   utmSource: getUrlParam("utm_source") || "",
+  utmMedium: getUrlParam("utm_medium") || "",
   utmCampaign: getUrlParam("utm_campaign") || "",
+  utmAdset: getUrlParam("utm_adset") || "",
+  utmAd: getUrlParam("utm_ad") || getUrlParam("utm_content") || "",
+  fbclid: getUrlParam("fbclid") || "",
 };
 
 function generateSessionId() {
@@ -100,19 +104,23 @@ function sendTracking(status, useBeacon = false) {
     email: state.email,
     whatsapp: state.whatsapp,
     utmSource: state.utmSource,
+    utmMedium: state.utmMedium,
     utmCampaign: state.utmCampaign,
+    utmAdset: state.utmAdset,
+    utmAd: state.utmAd,
+    fbclid: state.fbclid,
+    pageUrl: window.location.href,
   });
 
   if (useBeacon && navigator.sendBeacon) {
-    const blob = new Blob([payload], { type: "text/plain;charset=UTF-8" });
+    const blob = new Blob([payload], { type: "application/json" });
     navigator.sendBeacon(CONFIG.WEBHOOK_URL, blob);
     return;
   }
 
   fetch(CONFIG.WEBHOOK_URL, {
     method: "POST",
-    mode: "no-cors",
-    headers: { "Content-Type": "text/plain;charset=UTF-8" },
+    headers: { "Content-Type": "application/json" },
     body: payload,
     keepalive: true,
   }).catch(() => {});
