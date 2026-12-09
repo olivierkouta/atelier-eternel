@@ -525,6 +525,16 @@ body {
   transform: translateY(-1px);
 }
 
+.btn-whatsapp-inline {
+  width: auto;
+  flex: 1;
+  border: none;
+  font-family: var(--font-sans);
+  cursor: pointer;
+  padding: 14px 20px;
+  font-size: 0.95rem;
+}
+
 .wa-icon {
   width: 22px;
   height: 22px;

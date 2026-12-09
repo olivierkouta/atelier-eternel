@@ -350,12 +350,18 @@ contactForm.addEventListener("submit", (e) => {
     content_name: state.eventType || "Non précisé",
     content_category: state.cardDeadline || "Non précisée",
   });
+  trackPixel("Contact", { content_name: state.eventType || "Non précisé" });
 
-  // Enregistrement final
-  sendTracking("completed");
+  // Enregistrement final fiable même lors de la redirection immédiate vers WhatsApp
+  sendTracking("completed", true);
 
-  renderSuccessScreen();
+  const waUrl = renderSuccessScreen();
   goToStep(5);
+
+  // Redirection directe vers WhatsApp avec le message pré-rempli
+  setTimeout(() => {
+    window.location.href = waUrl;
+  }, 150);
 });
 
 /**
@@ -416,6 +422,8 @@ function renderSuccessScreen() {
     },
     { once: true }
   );
+
+  return waUrl;
 }
 
 /**
