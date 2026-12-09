@@ -220,23 +220,12 @@ otherEventInput.addEventListener("keydown", (e) => {
 
 /**
  * ============================================================================
- * ÉTAPE 2 : DATE DE L'ÉVÉNEMENT (JJ/MM/AAAA gauche -> droite, obligatoire)
+ * ÉTAPE 2 : DATE DE L'ÉVÉNEMENT (Texte libre : ex "6 mars 2027")
  * ============================================================================
  */
 const eventDateInput = document.getElementById("eventDateInput");
 const eventDateError = document.getElementById("eventDateError");
 const step2Next = document.getElementById("step2Next");
-
-eventDateInput.addEventListener("input", (e) => {
-  const digits = e.target.value.replace(/\D/g, "").slice(0, 8);
-  let formatted = digits;
-  if (digits.length > 4) {
-    formatted = `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
-  } else if (digits.length > 2) {
-    formatted = `${digits.slice(0, 2)}/${digits.slice(2)}`;
-  }
-  e.target.value = formatted;
-});
 
 step2Next.addEventListener("click", () => {
   eventDateError.textContent = "";
@@ -255,23 +244,12 @@ eventDateInput.addEventListener("keydown", (e) => {
 
 /**
  * ============================================================================
- * ÉTAPE 3 : DATE SOUHAITÉE POUR LA CARTE NUMÉRIQUE (JJ/MM/AAAA, obligatoire)
+ * ÉTAPE 3 : DATE SOUHAITÉE POUR LA CARTE NUMÉRIQUE (Texte libre)
  * ============================================================================
  */
 const cardDateInput = document.getElementById("cardDateInput");
 const cardDateError = document.getElementById("cardDateError");
 const step3Next = document.getElementById("step3Next");
-
-cardDateInput.addEventListener("input", (e) => {
-  const digits = e.target.value.replace(/\D/g, "").slice(0, 8);
-  let formatted = digits;
-  if (digits.length > 4) {
-    formatted = `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
-  } else if (digits.length > 2) {
-    formatted = `${digits.slice(0, 2)}/${digits.slice(2)}`;
-  }
-  e.target.value = formatted;
-});
 
 step3Next.addEventListener("click", () => {
   cardDateError.textContent = "";
