@@ -204,8 +204,13 @@ optionCards.forEach((card) => {
 
 otherEventContinue.addEventListener("click", () => {
   const customValue = otherEventInput.value.trim();
+  if (!customValue) {
+    otherEventError.textContent = "Merci de préciser votre événement.";
+    otherEventInput.focus();
+    return;
+  }
   otherEventError.textContent = "";
-  state.eventType = customValue ? `Autre : ${customValue}` : "Autre";
+  state.eventType = `Autre : ${customValue}`;
   trackPixel("FormStep1_Event", { event_type: state.eventType }, true);
   sendTracking("step_1_completed");
   goToStep(2);
@@ -228,8 +233,14 @@ const eventDateError = document.getElementById("eventDateError");
 const step2Next = document.getElementById("step2Next");
 
 step2Next.addEventListener("click", () => {
+  const val = eventDateInput.value.trim();
+  if (val.length < 3) {
+    eventDateError.textContent = "Veuillez indiquer la date de votre événement (ex : 6 mars 2027).";
+    eventDateInput.focus();
+    return;
+  }
   eventDateError.textContent = "";
-  state.eventDate = eventDateInput.value.trim() || "Non précisée";
+  state.eventDate = val;
   trackPixel("FormStep2_EventDate", { event_date: state.eventDate }, true);
   sendTracking("step_2_completed");
   goToStep(3);
@@ -252,8 +263,14 @@ const cardDateError = document.getElementById("cardDateError");
 const step3Next = document.getElementById("step3Next");
 
 step3Next.addEventListener("click", () => {
+  const val = cardDateInput.value.trim();
+  if (val.length < 3) {
+    cardDateError.textContent = "Veuillez indiquer la date souhaitée pour votre carte (ex : 15 février 2027).";
+    cardDateInput.focus();
+    return;
+  }
   cardDateError.textContent = "";
-  state.cardDeadline = cardDateInput.value.trim() || "Non précisée";
+  state.cardDeadline = val;
   trackPixel("FormStep3_CardDeadline", { card_deadline: state.cardDeadline }, true);
   sendTracking("step_3_completed");
   goToStep(4);
@@ -280,10 +297,30 @@ const contactError = document.getElementById("contactError");
 contactForm.addEventListener("submit", (e) => {
   e.preventDefault();
 
+  const fullName = fullNameInput.value.trim();
+  const email = emailInput.value.trim();
+  const whatsapp = whatsappInput.value.trim();
+
+  if (fullName.length < 2) {
+    contactError.textContent = "Veuillez indiquer votre nom complet.";
+    fullNameInput.focus();
+    return;
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    contactError.textContent = "Veuillez indiquer une adresse e-mail valide.";
+    emailInput.focus();
+    return;
+  }
+  if (whatsapp.replace(/\D/g, "").length < 8) {
+    contactError.textContent = "Veuillez indiquer un numéro WhatsApp valide.";
+    whatsappInput.focus();
+    return;
+  }
+
   contactError.textContent = "";
-  state.fullName = fullNameInput.value.trim();
-  state.email = emailInput.value.trim();
-  state.whatsapp = whatsappInput.value.trim();
+  state.fullName = fullName;
+  state.email = email;
+  state.whatsapp = whatsapp;
   state.completed = true;
 
   // Événements Meta Pixel pour optimiser la campagne
