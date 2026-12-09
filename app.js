@@ -265,7 +265,7 @@ const step3Next = document.getElementById("step3Next");
 step3Next.addEventListener("click", () => {
   const val = cardDateInput.value.trim();
   if (val.length < 3) {
-    cardDateError.textContent = "Veuillez indiquer la date souhaitée pour votre carte (ex : 15 février 2027).";
+    cardDateError.textContent = "Veuillez indiquer à partir de quelle date vous souhaitez envoyer vos invitations (ex : 15 février 2027).";
     cardDateInput.focus();
     return;
   }
