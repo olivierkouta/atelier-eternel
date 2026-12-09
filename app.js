@@ -89,13 +89,13 @@ function trackPixel(eventName, params = {}, isCustom = false) {
  * SUIVI DES ÉTAPES & ABANDONS (Envoi silencieux vers Google Sheets / Webhook)
  * ============================================================================
  */
-function sendTracking(status, useBeacon = false) {
-  if (!CONFIG.WEBHOOK_URL) return;
+function sendTracking(status) {
+  if (!CONFIG.WEBHOOK_URL) return Promise.resolve();
 
   const payload = JSON.stringify({
     sessionId: state.sessionId,
     timestamp: new Date().toISOString(),
-    status, // ex: "step_1_completed", "abandoned_at_step_2", "completed", "whatsapp_clicked"
+    status, // ex: "step_1_completed", "abandoned_at_step_2", "completed"
     lastStepReached: state.currentStep,
     eventType: state.eventType,
     eventDate: state.eventDate,
@@ -112,13 +112,7 @@ function sendTracking(status, useBeacon = false) {
     pageUrl: window.location.href,
   });
 
-  if (useBeacon && navigator.sendBeacon) {
-    const blob = new Blob([payload], { type: "application/json" });
-    navigator.sendBeacon(CONFIG.WEBHOOK_URL, blob);
-    return;
-  }
-
-  fetch(CONFIG.WEBHOOK_URL, {
+  return fetch(CONFIG.WEBHOOK_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: payload,
@@ -129,7 +123,7 @@ function sendTracking(status, useBeacon = false) {
 // Détection d'abandon si le visiteur ferme l'onglet avant la fin
 window.addEventListener("pagehide", () => {
   if (!state.completed) {
-    sendTracking(`abandoned_at_step_${state.currentStep}`, true);
+    sendTracking(`abandoned_at_step_${state.currentStep}`);
   }
 });
 
@@ -294,7 +288,9 @@ const emailInput = document.getElementById("emailInput");
 const whatsappInput = document.getElementById("whatsappInput");
 const contactError = document.getElementById("contactError");
 
-contactForm.addEventListener("submit", (e) => {
+const submitBtn = document.getElementById("submitBtn");
+
+contactForm.addEventListener("submit", async (e) => {
   e.preventDefault();
 
   const fullName = fullNameInput.value.trim();
@@ -323,6 +319,11 @@ contactForm.addEventListener("submit", (e) => {
   state.whatsapp = whatsapp;
   state.completed = true;
 
+  // État visuel de chargement sur le bouton (sans afficher l'ancienne page 5)
+  submitBtn.disabled = true;
+  const btnSpan = submitBtn.querySelector("span");
+  if (btnSpan) btnSpan.textContent = "Redirection vers WhatsApp...";
+
   // Événements Meta Pixel pour optimiser la campagne
   trackPixel("Lead", {
     content_name: state.eventType || "Non précisé",
@@ -330,57 +331,29 @@ contactForm.addEventListener("submit", (e) => {
   });
   trackPixel("Contact", { content_name: state.eventType || "Non précisé" });
 
-  // Enregistrement final fiable même lors de la redirection immédiate vers WhatsApp
-  sendTracking("completed", true);
-
-  const waUrl = renderSuccessScreen();
-  goToStep(5);
+  // Attendre que n8n reçoive bien la requête (max 2s pour rester fluide)
+  await Promise.race([
+    sendTracking("completed"),
+    new Promise((resolve) => setTimeout(resolve, 2000)),
+  ]);
 
   // Redirection directe vers WhatsApp avec le message pré-rempli
-  setTimeout(() => {
-    window.location.href = waUrl;
-  }, 150);
+  window.location.href = buildWhatsAppUrl();
 });
 
 /**
  * ============================================================================
- * ÉTAPE 5 : ÉCRAN DE SUCCÈS, VIDÉO & WHATSAPP PRÉ-REMPLI
+ * CONSTRUCTION DU LIEN WHATSAPP PRÉ-REMPLI
  * ============================================================================
  */
-function renderSuccessScreen() {
-  const firstName = state.fullName ? state.fullName.split(" ")[0] : "";
-  document.getElementById("successName").textContent = firstName ? ` ${firstName}` : "";
-
-  // Injection de la vidéo si configurée
-  const videoContainer = document.getElementById("videoContainer");
-  if (CONFIG.VIDEO_URL) {
-    const encodedUrl = encodeURI(CONFIG.VIDEO_URL);
-    if (CONFIG.VIDEO_URL.endsWith(".mp4") || CONFIG.VIDEO_URL.endsWith(".webm")) {
-      videoContainer.innerHTML = `
-        <video controls playsinline preload="metadata">
-          <source src="${encodedUrl}" type="video/mp4" />
-        </video>
-      `;
-    } else {
-      videoContainer.innerHTML = `
-        <iframe
-          src="${encodedUrl}"
-          title="Présentation Atelier Éternel"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          allowfullscreen
-        ></iframe>
-      `;
-    }
-  }
-
-  // Message WhatsApp pré-rempli
+function buildWhatsAppUrl() {
   const message = [
     `Bonjour Atelier Éternel ✨`,
     `Je viens de remplir le formulaire pour ma carte d'invitation digitale :`,
     ``,
     `• Événement : ${state.eventType || "Non précisé"}`,
     `• Date de l'événement : ${state.eventDate || "Non précisée"}`,
-    `• Carte souhaitée pour : ${state.cardDeadline || "Non précisée"}`,
+    `• Envoi des invitations dès le : ${state.cardDeadline || "Non précisée"}`,
     state.fullName ? `• Nom : ${state.fullName}` : null,
     state.email ? `• E-mail : ${state.email}` : null,
     state.whatsapp ? `• WhatsApp : ${state.whatsapp}` : null,
@@ -388,20 +361,7 @@ function renderSuccessScreen() {
     .filter((line) => line !== null)
     .join("\n");
 
-  const waUrl = `https://wa.me/${CONFIG.WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
-  const waBtn = document.getElementById("whatsappCta");
-  waBtn.href = waUrl;
-
-  waBtn.addEventListener(
-    "click",
-    () => {
-      trackPixel("Contact", { content_name: state.eventType });
-      sendTracking("whatsapp_clicked", true);
-    },
-    { once: true }
-  );
-
-  return waUrl;
+  return `https://wa.me/${CONFIG.WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 }
 
 /**
