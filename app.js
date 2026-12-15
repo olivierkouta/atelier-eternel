@@ -270,8 +270,10 @@ contactForm.addEventListener("submit", async (e) => {
   });
   trackPixel("Contact", { content_name: state.eventType || "Non précisé" });
 
-  // Redirection instantanée vers WhatsApp avec le message pré-rempli
-  window.location.href = buildWhatsAppUrl();
+  // Laisser 250ms au Pixel Meta (Lead + Contact) pour partir avant d'ouvrir WhatsApp
+  setTimeout(() => {
+    window.location.href = buildWhatsAppUrl();
+  }, 250);
 });
 
 /**
