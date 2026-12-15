@@ -11,9 +11,8 @@ const CONFIG = {
   // 2. Votre ID Pixel Meta (laissez vide "" si pas encore prêt)
   META_PIXEL_ID: "1682906796665568",
 
-  // 3. URL de votre Webhook n8n (Production)
-  // Permet d'enregistrer les réponses ET les questions abandonnées en temps réel.
-  WEBHOOK_URL: "https://n8n.srv1285331.hstgr.cloud/webhook/atelier-eternel-lead",
+  // 3. URL Webhook (désactivée — redirection directe vers WhatsApp)
+  WEBHOOK_URL: "",
 
   // 4. Votre vidéo de présentation sur l'écran de fin
   VIDEO_URL: "Vidéo formulaire/WhatsApp Video 2026-11-22 at 12.17.15 PM.mp4",
@@ -198,8 +197,13 @@ optionCards.forEach((card) => {
 
 otherEventContinue.addEventListener("click", () => {
   const customValue = otherEventInput.value.trim();
+  if (!customValue) {
+    otherEventError.textContent = "Merci de préciser votre événement.";
+    otherEventInput.focus();
+    return;
+  }
   otherEventError.textContent = "";
-  state.eventType = customValue ? `Autre : ${customValue}` : "Autre";
+  state.eventType = `Autre : ${customValue}`;
   trackPixel("FormStep1_Event", { event_type: state.eventType }, true);
   sendTracking("step_1_completed");
   goToStep(2);
@@ -222,8 +226,14 @@ const eventDateError = document.getElementById("eventDateError");
 const step2Next = document.getElementById("step2Next");
 
 step2Next.addEventListener("click", () => {
+  const val = eventDateInput.value.trim();
+  if (val.length < 3) {
+    eventDateError.textContent = "Veuillez indiquer la date de votre événement (ex : 6 mars 2027).";
+    eventDateInput.focus();
+    return;
+  }
   eventDateError.textContent = "";
-  state.eventDate = eventDateInput.value.trim() || "Non précisée";
+  state.eventDate = val;
   trackPixel("FormStep2_EventDate", { event_date: state.eventDate }, true);
   sendTracking("step_2_completed");
   goToStep(3);
@@ -238,27 +248,18 @@ eventDateInput.addEventListener("keydown", (e) => {
 
 /**
  * ============================================================================
- * ÉTAPE 3 : COORDONNÉES & SOUMISSION DIRECTE WHATSAPP + N8N
+ * ÉTAPE 3 : SOUMISSION DIRECTE WHATSAPP + N8N (Sans champs coordonnées)
  * ============================================================================
  */
 const contactForm = document.getElementById("contactForm");
-const fullNameInput = document.getElementById("fullNameInput");
-const emailInput = document.getElementById("emailInput");
-const whatsappInput = document.getElementById("whatsappInput");
-const contactError = document.getElementById("contactError");
-
 const submitBtn = document.getElementById("submitBtn");
 
 contactForm.addEventListener("submit", async (e) => {
   e.preventDefault();
 
-  contactError.textContent = "";
-  state.fullName = fullNameInput.value.trim();
-  state.email = emailInput.value.trim();
-  state.whatsapp = whatsappInput.value.trim();
   state.completed = true;
 
-  // État visuel de chargement sur le bouton (sans afficher l'ancienne page 5)
+  // État visuel de chargement sur le bouton
   submitBtn.disabled = true;
   const btnSpan = submitBtn.querySelector("span");
   if (btnSpan) btnSpan.textContent = "Redirection vers WhatsApp...";
@@ -266,17 +267,10 @@ contactForm.addEventListener("submit", async (e) => {
   // Événements Meta Pixel pour optimiser la campagne
   trackPixel("Lead", {
     content_name: state.eventType || "Non précisé",
-    content_category: state.cardDeadline || "Non précisée",
   });
   trackPixel("Contact", { content_name: state.eventType || "Non précisé" });
 
-  // Attendre que n8n reçoive bien la requête (max 2s pour rester fluide)
-  await Promise.race([
-    sendTracking("completed"),
-    new Promise((resolve) => setTimeout(resolve, 2000)),
-  ]);
-
-  // Redirection directe vers WhatsApp avec le message pré-rempli
+  // Redirection instantanée vers WhatsApp avec le message pré-rempli
   window.location.href = buildWhatsAppUrl();
 });
 
