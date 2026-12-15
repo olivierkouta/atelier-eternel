@@ -144,9 +144,9 @@ function goToStep(stepNumber) {
     section.classList.toggle("is-active", isTarget);
   });
 
-  if (stepNumber <= 4) {
-    progressFill.style.width = `${(stepNumber / 4) * 100}%`;
-    stepCounter.textContent = `Étape ${stepNumber} sur 4`;
+  if (stepNumber <= 3) {
+    progressFill.style.width = `${(stepNumber / 3) * 100}%`;
+    stepCounter.textContent = `Étape ${stepNumber} sur 3`;
     stepCounter.classList.remove("is-hidden");
   } else {
     progressFill.style.width = "100%";
@@ -249,37 +249,7 @@ eventDateInput.addEventListener("keydown", (e) => {
 
 /**
  * ============================================================================
- * ÉTAPE 3 : DATE SOUHAITÉE POUR LA CARTE NUMÉRIQUE (Texte libre)
- * ============================================================================
- */
-const cardDateInput = document.getElementById("cardDateInput");
-const cardDateError = document.getElementById("cardDateError");
-const step3Next = document.getElementById("step3Next");
-
-step3Next.addEventListener("click", () => {
-  const val = cardDateInput.value.trim();
-  if (val.length < 3) {
-    cardDateError.textContent = "Veuillez indiquer à partir de quelle date vous souhaitez envoyer vos invitations (ex : 15 février 2027).";
-    cardDateInput.focus();
-    return;
-  }
-  cardDateError.textContent = "";
-  state.cardDeadline = val;
-  trackPixel("FormStep3_CardDeadline", { card_deadline: state.cardDeadline }, true);
-  sendTracking("step_3_completed");
-  goToStep(4);
-});
-
-cardDateInput.addEventListener("keydown", (e) => {
-  if (e.key === "Enter") {
-    e.preventDefault();
-    step3Next.click();
-  }
-});
-
-/**
- * ============================================================================
- * ÉTAPE 4 : COORDONNÉES & SOUMISSION (Champs optionnels pour test/démo)
+ * ÉTAPE 3 : COORDONNÉES & SOUMISSION DIRECTE WHATSAPP + N8N
  * ============================================================================
  */
 const contactForm = document.getElementById("contactForm");
@@ -353,7 +323,6 @@ function buildWhatsAppUrl() {
     ``,
     `• Événement : ${state.eventType || "Non précisé"}`,
     `• Date de l'événement : ${state.eventDate || "Non précisée"}`,
-    `• Envoi des invitations dès le : ${state.cardDeadline || "Non précisée"}`,
     state.fullName ? `• Nom : ${state.fullName}` : null,
     state.email ? `• E-mail : ${state.email}` : null,
     state.whatsapp ? `• WhatsApp : ${state.whatsapp}` : null,
